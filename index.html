@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>יריד הקיץ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      background-image: url('beach.gif');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      overflow: hidden;
+      font-family: 'Heebo', sans-serif;
+    }
+
+    /* ── BOAT ── */
+    #fisher {
+      position: absolute;
+      width: 220px;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      filter: drop-shadow(0 8px 16px rgba(0,0,0,0.4));
+      z-index: 20;
+    }
+    #fisher:active { cursor: grabbing; }
+
+    /* ── GIFT WRAPPER ── */
+    .gift-wrapper {
+      position: absolute;
+      width: 180px; height: 180px;
+      display: flex; align-items: center; justify-content: center;
+      pointer-events: none;
+      z-index: 5;
+      animation: giftSpawn 0.45s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+    @keyframes giftSpawn {
+      from { transform: scale(0) translateY(20px); opacity: 0; }
+      to   { transform: scale(1) translateY(0);    opacity: 1; }
+    }
+    .gift-wrapper.sinking {
+      animation: giftSink 0.5s ease-in forwards !important;
+    }
+    @keyframes giftSink {
+      from { transform: scale(1); opacity: 1; }
+      to   { transform: scale(0.2) translateY(40px); opacity: 0; }
+    }
+
+    /* Timer ring */
+    .timer-ring { position: absolute; top: 0; left: 0; width: 180px; height: 180px; }
+    .timer-track { fill: none; stroke: rgba(255,255,255,0.18); stroke-width: 3.5; }
+    .timer-fill  {
+      fill: none; stroke: #FFD700; stroke-width: 3.5; stroke-linecap: round;
+      stroke-dasharray: 226; stroke-dashoffset: 0;
+      transform: rotate(-90deg); transform-origin: 45px 45px;
+      transition: stroke 0.4s;
+    }
+
+    /* Gift box */
+    .gift-box {
+      position: relative;
+      width: 144px; height: 144px;
+      display: flex; align-items: center; justify-content: center;
+      overflow: visible;
+    }
+    .gift-img {
+      width: 136px; height: 136px;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.4));
+    }
+    .gift-label {
+      position: absolute; bottom: -22px; left: 50%; transform: translateX(-50%);
+      font-size: 9px; font-weight: 700; color: #fff;
+      text-shadow: 0 1px 4px rgba(0,0,0,1);
+      white-space: nowrap;
+    }
+
+    /* Urgency */
+    .gift-wrapper.urgent .timer-fill  { stroke: #FF3333; }
+    .gift-wrapper.urgent .gift-box    { animation: urgencyPulse 0.38s ease-in-out infinite; }
+    @keyframes urgencyPulse {
+      0%,100% { transform: scale(1); box-shadow: 0 6px 22px rgba(0,0,0,0.45); }
+      50%      { transform: scale(1.1); box-shadow: 0 6px 30px rgba(255,50,50,0.6); }
+    }
+
+    /* ── SCORE BAR ── */
+    #score-bar {
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+      background: rgba(0,0,0,0.45); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 50px; padding: 8px 28px;
+      color: #fff; font-size: 14px; font-weight: 700;
+      z-index: 50; display: flex; gap: 22px; align-items: center;
+    }
+    .s-item { display: flex; align-items: center; gap: 7px; }
+    .s-num  { color: #FFD700; font-size: 20px; font-weight: 900; }
+    .s-sep  { color: rgba(255,255,255,0.25); font-size: 20px; }
+
+    /* ── MISS FLASH ── */
+    #miss-flash {
+      position: fixed; inset: 0; z-index: 150;
+      background: rgba(255,0,0,0.2); pointer-events: none; display: none;
+    }
+    #miss-flash.show { display: block; animation: flashOut 0.5s ease-out forwards; }
+    @keyframes flashOut { from { opacity: 1; } to { opacity: 0; } }
+
+    /* ── WIN OVERLAY ── */
+    #win-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      display: none; align-items: center; justify-content: center;
+      background: rgba(0,10,40,0.6); backdrop-filter: blur(4px);
+    }
+    #win-overlay.show { display: flex; }
+
+    .sunburst {
+      position: absolute; width: 720px; height: 720px;
+      background: repeating-conic-gradient(rgba(255,220,50,0.38) 0deg 9deg, transparent 9deg 18deg);
+      border-radius: 50%; animation: spin 10s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .glow-ring {
+      position: absolute; border-radius: 50%;
+      border: 2px solid rgba(255,220,50,0.22);
+      animation: ringPulse 2s ease-out infinite;
+    }
+    .glow-ring:nth-child(2) { width: 370px; height: 370px; animation-delay: 0s; }
+    .glow-ring:nth-child(3) { width: 520px; height: 520px; animation-delay: 0.65s; }
+    .glow-ring:nth-child(4) { width: 680px; height: 680px; animation-delay: 1.3s; }
+    @keyframes ringPulse { 0%{opacity:.8;transform:scale(.8);} 100%{opacity:0;transform:scale(1.1);} }
+
+    .win-card {
+      position: relative; z-index: 2;
+      background: linear-gradient(150deg, #0a1628 0%, #0d3b6e 50%, #1565c0 100%);
+      border: 2px solid rgba(255,220,50,0.7); border-radius: 30px;
+      padding: 44px 52px 40px; text-align: center;
+      max-width: 460px; width: 92vw;
+      box-shadow: 0 0 80px rgba(255,220,50,.35), 0 30px 80px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.1);
+      animation: cardPop 0.55s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+    @keyframes cardPop { from{transform:scale(.2) translateY(120px);opacity:0;} to{transform:scale(1) translateY(0);opacity:1;} }
+
+    .sparkle { position:absolute; font-size:22px; pointer-events:none; animation:twinkle 1.6s ease-in-out infinite; }
+    @keyframes twinkle { 0%,100%{opacity:0;transform:scale(.4) rotate(0deg);} 50%{opacity:1;transform:scale(1.3) rotate(20deg);} }
+
+    .win-big-emoji { font-size:72px; display:block; margin-bottom:10px; animation:bigBounce 0.7s cubic-bezier(0.34,1.56,0.64,1) 0.3s both; }
+    @keyframes bigBounce { from{transform:scale(0);} to{transform:scale(1);} }
+
+    .win-caught { font-size:13px; letter-spacing:3px; color:rgba(255,255,255,.55); text-transform:uppercase; margin-bottom:6px; }
+    .win-store  {
+      font-size:38px; font-weight:900; line-height:1.15; margin-bottom:18px;
+      background: linear-gradient(135deg,#FFD700,#FFA500,#FFD700);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+      filter:drop-shadow(0 0 20px rgba(255,200,0,.6));
+      animation: fadeUp .5s ease .5s both;
+    }
+    .win-divider { width:80px; height:2px; margin:0 auto 18px; background:linear-gradient(90deg,transparent,rgba(255,215,0,.8),transparent); }
+    .win-gift-label { font-size:13px; color:rgba(255,255,255,.5); margin-bottom:8px; letter-spacing:1px; }
+    .win-gift { font-size:24px; font-weight:700; color:#fff; margin-bottom:34px; animation:fadeUp .5s ease .65s both; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(20px);} to{opacity:1;transform:translateY(0);} }
+
+    .win-btn {
+      background: linear-gradient(135deg,#FFD700,#FF8C00);
+      color: #1a0a00; border: none; border-radius: 50px;
+      padding: 14px 50px; font-size: 18px; font-weight: 700;
+      font-family: 'Heebo',sans-serif; cursor: pointer;
+      box-shadow: 0 6px 24px rgba(255,160,0,.5);
+      transition: transform .2s, box-shadow .2s;
+      animation: fadeUp .5s ease .8s both;
+    }
+    .win-btn:hover { transform:translateY(-2px) scale(1.04); box-shadow:0 10px 32px rgba(255,160,0,.7); }
+
+    /* ── GIFT PREVIEW HUD ── */
+    #gift-preview {
+      position: fixed;
+      top: 60px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.85);
+      text-align: center;
+      z-index: 50;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+      width: 90vw;
+      max-width: 700px;
+    }
+    #gift-preview.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    #gift-preview .prev-emoji {
+      width: 80px; height: 80px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 8px;
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,0.5));
+      animation: floatEmoji 2s ease-in-out infinite;
+    }
+    @keyframes floatEmoji {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-6px); }
+    }
+
+    #gift-preview .prev-store {
+      display: block;
+      font-size: clamp(36px, 6vw, 62px);
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, var(--store-color, #FFD700) 0%, #fff 50%, var(--store-color, #FFD700) 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 3px 8px rgba(0,0,0,0.6));
+      animation: shimmer 2.5s linear infinite;
+    }
+    @keyframes shimmer {
+      from { background-position: 200% center; }
+      to   { background-position: -200% center; }
+    }
+
+    #gift-preview .prev-divider {
+      display: block;
+      width: 120px;
+      height: 3px;
+      margin: 0 auto 10px;
+      background: linear-gradient(90deg, transparent, var(--store-color, #FFD700), transparent);
+      border-radius: 2px;
+    }
+
+    #gift-preview .prev-gift {
+      display: block;
+      font-size: clamp(20px, 3.5vw, 32px);
+      font-weight: 700;
+      color: #fff;
+      text-shadow:
+        0 2px 16px rgba(0,0,0,0.9),
+        0 0 40px rgba(0,0,0,0.6);
+      letter-spacing: 0.5px;
+    }
+
+    #confetti-canvas { position:fixed; inset:0; pointer-events:none; z-index:300; }
+
+    /* ── SAND GIFTS ── */
+    .sand-gift {
+      position: fixed;
+      width: 64px; height: 64px;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5));
+      z-index: 3;
+      pointer-events: none;
+      animation: sandLand 0.4s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+    @keyframes sandLand {
+      from { transform: var(--rot) translateY(-30px) scale(0.4); opacity: 0; }
+      to   { transform: var(--rot) translateY(0)     scale(1);   opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <img id="fisher" src="thefisher.png" draggable="false" alt="">
+
+  <div id="gift-preview">
+    <img class="prev-emoji" id="prev-emoji" src="" alt="">
+    <span class="prev-store"   id="prev-store"></span>
+    <span class="prev-divider" id="prev-divider"></span>
+    <span class="prev-gift"    id="prev-gift"></span>
+  </div>
+  <canvas id="confetti-canvas"></canvas>
+  <div id="miss-flash"></div>
+
+  <div id="score-bar">
+    <div class="s-item">🎣 תפסת <span class="s-num" id="sc-caught">0</span></div>
+    <div class="s-sep">|</div>
+    <div class="s-item">💨 פספסת <span class="s-num" id="sc-missed">0</span></div>
+    <div class="s-sep">|</div>
+    <div class="s-item">🎁 נשאר <span class="s-num" id="sc-left">20</span></div>
+  </div>
+
+  <div id="win-overlay">
+    <div class="sunburst"></div>
+    <div class="glow-ring"></div><div class="glow-ring"></div><div class="glow-ring"></div>
+    <div class="win-card" id="win-card">
+      <span class="sparkle" style="top:-14px;right:28px;animation-delay:0s">✨</span>
+      <span class="sparkle" style="top:10px;left:-8px;animation-delay:.5s">⭐</span>
+      <span class="sparkle" style="bottom:60px;right:-14px;animation-delay:1s">✨</span>
+      <span class="sparkle" style="bottom:30px;left:14px;animation-delay:.8s">🌟</span>
+      <span class="sparkle" style="top:45%;left:-18px;animation-delay:.3s">⭐</span>
+      <img class="win-big-emoji" id="win-emoji" src="" alt="" style="width:90px;height:90px;object-fit:contain;filter:drop-shadow(0 4px 16px rgba(0,0,0,0.5))">
+      <div class="win-caught">תפסת מתנה מ</div>
+      <div class="win-store" id="win-store-name">שם העסק</div>
+      <div class="win-divider"></div>
+      <div class="win-gift-label">המתנה שלך</div>
+      <div class="win-gift" id="win-gift-desc">תיאור המתנה</div>
+    </div>
+  </div>
+
+  <script>
+    const availableImgs = [1, 2, 5, 6, 7, 8, 9];
+    function giftImg(id) {
+      return 'gift' + availableImgs[(id - 1) % availableImgs.length] + '.png';
+    }
+
+    const stores = [
+      { id:1,  name:"מאפיית הזהב",    gift:"לחם מקושט במתנה",     color:"#C0392B" },
+      { id:2,  name:"פרחי עדן",       gift:"זר פרחים קסום",        color:"#8E44AD" },
+      { id:3,  name:"קפה בוקר",       gift:"קפה חודשי בחינם",      color:"#6D4C41" },
+      { id:4,  name:"ספא ריביירה",    gift:"טיפול פנים מתנה",      color:"#AD1457" },
+      { id:5,  name:"ספריית עמק",     gift:"ספר לבחירתך",          color:"#1565C0" },
+      { id:6,  name:"גן ירק טרי",     gift:"סל ירקות שבועי",       color:"#2E7D32" },
+      { id:7,  name:"פיצרייה נאפולי", gift:"פיצה משפחתית",         color:"#E65100" },
+      { id:8,  name:"חנות הצעצועים",  gift:"צעצוע לבחירה",         color:"#F57F17" },
+      { id:9,  name:"סטודיו יוגה",    gift:"שיעור ניסיון חינם",    color:"#00695C" },
+      { id:10, name:"תכשיטי מור",     gift:"שרשרת כסף מתנה",       color:"#4527A0" },
+      { id:11, name:"מעדניית פריז",   gift:"מגש גבינות",           color:"#F9A825" },
+      { id:12, name:"חנות הכלבים",    gift:"שקית מזון פרמיום",     color:"#BF360C" },
+      { id:13, name:"גלידריית קינג",  gift:"גלידה כפולה חינם",     color:"#0277BD" },
+      { id:14, name:"סלון הספרות",    gift:"תספורת מתנה",          color:"#558B2F" },
+      { id:15, name:"חנות הבגדים",    gift:"שובר ₪100",            color:"#880E4F" },
+      { id:16, name:"מרפאת שיניים",   gift:"בדיקה חינם",           color:"#006064" },
+      { id:17, name:"חנות הספורט",    gift:"גרבי ספורט מתנה",      color:"#D84315" },
+      { id:18, name:"בית הקפה הסודי", gift:"עוגה ביתית חינם",      color:"#6A1B9A" },
+      { id:19, name:"אופטיקה רואים",  gift:"בדיקת ראייה חינם",     color:"#37474F" },
+      { id:20, name:"מסעדת הים",      gift:"מנה ראשונה חינם",      color:"#004D40" },
+    ];
+
+    // ── GAME STATE ──
+    const DURATION = 5500; // ms per gift
+    const CIRC = 2 * Math.PI * 36;
+    const queue = [...stores].sort(() => Math.random() - 0.5);
+    let scoreCaught = 0, scoreMissed = 0;
+    let activeWrapper = null, activeStore = null;
+    let giftX = 0, giftY = 0, giftVX = 0;
+    let startTs = null, lastTs = null, raf = null;
+    let lastBobY = 0;
+    let gamePaused = false;
+
+    // ── BOAT ──
+    const fisher = document.getElementById('fisher');
+    let dragging = false, offX = 0, offY = 0;
+
+    function minY()    { return window.innerHeight * (3/4) - (2/3 * fisher.offsetHeight); }
+    function hookX()   { const r = fisher.getBoundingClientRect(); return r.left + r.width * 0.5; }
+    function hookY()   { return fisher.getBoundingClientRect().bottom; }
+
+    function moveTo(x, y) {
+      const maxX = window.innerWidth  - fisher.offsetWidth;
+      const maxY = window.innerHeight - fisher.offsetHeight;
+      fisher.style.left = Math.max(window.innerWidth * 0.15, Math.min(x, maxX)) + 'px';
+      fisher.style.top  = Math.max(minY(), Math.min(y, maxY)) + 'px';
+      fisher.style.transform = 'none';
+    }
+
+    function setInitial() {
+      // start boat on the left so it doesn't sit on top of gifts
+      fisher.style.left = (window.innerWidth * 0.18) + 'px';
+      fisher.style.top  = minY() + 'px';
+    }
+    if (fisher.complete) setInitial(); else fisher.addEventListener('load', setInitial);
+
+    let mouseDownX = 0, mouseDownY = 0, didDrag = false;
+
+    fisher.addEventListener('mousedown', e => {
+      dragging = true;
+      didDrag = false;
+      mouseDownX = e.clientX;
+      mouseDownY = e.clientY;
+      const r = fisher.getBoundingClientRect();
+      offX = e.clientX - r.left; offY = e.clientY - r.top;
+      fisher.style.cursor = 'grabbing'; e.preventDefault();
+    });
+    document.addEventListener('mousemove', e => {
+      if (!dragging) return;
+      if (Math.hypot(e.clientX - mouseDownX, e.clientY - mouseDownY) > 5) didDrag = true;
+      moveTo(e.clientX - offX, e.clientY - offY);
+    });
+    document.addEventListener('mouseup', e => {
+      if (dragging && !didDrag && !gamePaused && activeWrapper) {
+        const br = fisher.getBoundingClientRect();
+        if (giftX >= br.left && giftX <= br.right &&
+            lastBobY >= br.top && lastBobY <= br.bottom) {
+          onCatch();
+        }
+      }
+      dragging = false;
+      fisher.style.cursor = 'grab';
+    });
+    fisher.addEventListener('touchstart', e => {
+      const t = e.touches[0], r = fisher.getBoundingClientRect();
+      offX = t.clientX - r.left; offY = t.clientY - r.top; e.preventDefault();
+    }, { passive: false });
+    document.addEventListener('touchmove', e => {
+      const t = e.touches[0]; moveTo(t.clientX - offX, t.clientY - offY); e.preventDefault();
+    }, { passive: false });
+
+    // ── SPAWN GIFT ──
+    function nextGift() {
+      if (gamePaused || queue.length === 0) return;
+      activeStore = queue.shift();
+      updateScore();
+
+      const wrap = document.createElement('div');
+      wrap.className = 'gift-wrapper';
+
+      const margin = 50;
+      const leftBound  = window.innerWidth * 0.18 + margin;
+      const rightBound = window.innerWidth * 0.92 - margin;
+      giftX = leftBound + Math.random() * (rightBound - leftBound);
+      // gifts appear low in water — below where the boat initially rests
+      giftY = window.innerHeight * (0.80 + Math.random() * 0.06);
+
+      // speed: 0.10–0.20 px/ms, random direction
+      giftVX = (0.10 + Math.random() * 0.10) * (Math.random() < 0.5 ? 1 : -1);
+
+      wrap.style.left = (giftX - 90) + 'px';
+      wrap.style.top  = (giftY - 90) + 'px';
+
+      wrap.innerHTML = `
+        <svg class="timer-ring" viewBox="0 0 90 90">
+          <circle class="timer-track" cx="45" cy="45" r="36"/>
+          <circle class="timer-fill"  cx="45" cy="45" r="36" style="stroke:${activeStore.color}"/>
+        </svg>
+        <div class="gift-box">
+          <img class="gift-img" src="${giftImg(activeStore.id)}" alt="${activeStore.name}">
+          <span class="gift-label">${activeStore.name}</span>
+        </div>
+      `;
+
+
+      document.body.appendChild(wrap);
+      activeWrapper = wrap;
+
+      // Show preview HUD
+      const preview = document.getElementById('gift-preview');
+      preview.style.setProperty('--store-color', activeStore.color);
+      document.getElementById('prev-emoji').src = giftImg(activeStore.id);
+      document.getElementById('prev-store').textContent = activeStore.name;
+      document.getElementById('prev-gift').textContent  = activeStore.gift;
+      preview.classList.remove('show');
+      void preview.offsetWidth; // restart animation
+      preview.classList.add('show');
+
+      startTs = null; lastTs = null;
+      raf = requestAnimationFrame(tick);
+    }
+
+    // ── GAME LOOP ──
+    function tick(ts) {
+      if (!activeWrapper) return;
+      if (!startTs) { startTs = ts; lastTs = ts; }
+      const dt      = ts - lastTs; lastTs = ts;
+      const elapsed = ts - startTs;
+      const progress = Math.min(elapsed / DURATION, 1);
+
+      // Move
+      giftX += giftVX * dt;
+      const margin = 50;
+      const leftBound  = window.innerWidth * 0.15 + margin;
+      const rightBound = window.innerWidth        - margin;
+      if (giftX < leftBound)  { giftX = leftBound;  giftVX =  Math.abs(giftVX); }
+      if (giftX > rightBound) { giftX = rightBound; giftVX = -Math.abs(giftVX); }
+
+      const bobY = giftY + Math.sin(elapsed * 0.004) * 9;
+      lastBobY = bobY;
+      activeWrapper.style.left = (giftX - 90) + 'px';
+      activeWrapper.style.top  = (bobY  - 90) + 'px';
+
+      // Timer ring shrinks
+      activeWrapper.querySelector('.timer-fill').style.strokeDashoffset =
+        (CIRC * progress).toFixed(2);
+
+      // Urgency when < 35% time left
+      if (progress > 0.65 && !activeWrapper.classList.contains('urgent'))
+        activeWrapper.classList.add('urgent');
+
+
+      if (progress >= 1) { onMiss(); return; }
+
+      raf = requestAnimationFrame(tick);
+    }
+
+    function hidePreview() {
+      document.getElementById('gift-preview').classList.remove('show');
+    }
+
+    function placeSandGift(store) {
+      const img = document.createElement('img');
+      img.className = 'sand-gift';
+      img.src = giftImg(store.id);
+      img.alt = store.name;
+      const x      = Math.random() * (window.innerWidth * 0.20 - 70);
+      const bottom = 8  + Math.random() * 55;
+      const deg    = (Math.random() - 0.5) * 34;
+      img.style.left   = x + 'px';
+      img.style.bottom = bottom + 'px';
+      img.style.setProperty('--rot', `rotate(${deg}deg)`);
+      document.body.appendChild(img);
+    }
+
+    function onCatch() {
+      cancelAnimationFrame(raf);
+      hidePreview();
+      const store = activeStore;
+      activeWrapper.remove(); activeWrapper = null;
+      scoreCaught++; updateScore();
+      placeSandGift(store);
+      showWin(store);
+    }
+
+    function onMiss() {
+      cancelAnimationFrame(raf);
+      hidePreview();
+      gamePaused = true;
+      activeWrapper.classList.remove('urgent');
+      activeWrapper.classList.add('sinking');
+      scoreMissed++; updateScore();
+      showMissFlash();
+      setTimeout(() => {
+        if (activeWrapper) { activeWrapper.remove(); activeWrapper = null; }
+        gamePaused = false;
+        if (queue.length > 0) nextGift();
+      }, 700);
+    }
+
+    function updateScore() {
+      document.getElementById('sc-caught').textContent = scoreCaught;
+      document.getElementById('sc-missed').textContent = scoreMissed;
+      document.getElementById('sc-left').textContent   = queue.length;
+    }
+
+    function showMissFlash() {
+      const f = document.getElementById('miss-flash');
+      f.classList.remove('show'); void f.offsetWidth; f.classList.add('show');
+    }
+
+    // ── WIN SCREEN ──
+    function showWin(store) {
+      gamePaused = true;
+      document.getElementById('win-emoji').src              = giftImg(store.id);
+      document.getElementById('win-store-name').textContent = store.name;
+      document.getElementById('win-gift-desc').textContent  = store.gift;
+      document.getElementById('win-card').style.borderColor = store.color + 'cc';
+      document.querySelector('.sunburst').style.background  =
+        `repeating-conic-gradient(${store.color}55 0deg 9deg, transparent 9deg 18deg)`;
+      document.getElementById('win-overlay').classList.add('show');
+      startConfetti(store.color);
+      setTimeout(closeWin, 2000);
+    }
+
+    function closeWin() {
+      document.getElementById('win-overlay').classList.remove('show');
+      stopConfetti();
+      gamePaused = false;
+      if (queue.length > 0) nextGift();
+    }
+
+    // ── CONFETTI ──
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx    = canvas.getContext('2d');
+    let particles = [], confettiRaf, confettiOn = false;
+
+    function startConfetti(accent) {
+      canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+      const pal = [accent,'#FFD700','#FF6B6B','#4ECDC4','#A8E6CF','#FFA500','#ffffff'];
+      particles = Array.from({ length: 150 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -30 - Math.random() * canvas.height * 0.5,
+        w: 7 + Math.random() * 9, h: 5 + Math.random() * 6,
+        color: pal[Math.floor(Math.random() * pal.length)],
+        rot: Math.random() * Math.PI * 2, rotV: (Math.random()-.5)*.18,
+        vy: 2.5 + Math.random() * 3.5, vx: (Math.random()-.5)*2.5,
+      }));
+      confettiOn = true; animateConfetti();
+    }
+    function animateConfetti() {
+      if (!confettiOn) return;
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      particles.forEach(p => {
+        p.y+=p.vy; p.x+=p.vx; p.rot+=p.rotV;
+        if (p.y > canvas.height+20) { p.y=-20; p.x=Math.random()*canvas.width; }
+        ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+        ctx.fillStyle=p.color; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore();
+      });
+      confettiRaf = requestAnimationFrame(animateConfetti);
+    }
+    function stopConfetti() { confettiOn=false; cancelAnimationFrame(confettiRaf); ctx.clearRect(0,0,canvas.width,canvas.height); }
+
+    // ── START ──
+    updateScore();
+    setTimeout(nextGift, 900);
+  </script>
+</body>
+</html>
