@@ -249,6 +249,150 @@
 
     #confetti-canvas { position:fixed; inset:0; pointer-events:none; z-index:300; }
 
+    /* ── INTRO OVERLAY ── */
+    #intro-overlay {
+      position: fixed; inset: 0; z-index: 400;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 20px;
+      background-image: url('beach.gif');
+      background-size: cover; background-position: center;
+      overflow: hidden;
+    }
+    #intro-overlay::before {
+      content: ''; position: absolute; inset: 0;
+      background: rgba(0,10,30,0.45);
+      pointer-events: none;
+    }
+    #intro-overlay.hide { display: none; }
+
+    /* Fisher */
+    .intro-fisher {
+      position: absolute; bottom: 0; left: 20px;
+      width: 200px;
+      filter: drop-shadow(0 8px 20px rgba(0,0,0,0.5));
+      pointer-events: none; z-index: 2;
+      animation: fisherBob 3s ease-in-out infinite;
+    }
+    @keyframes fisherBob {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-12px); }
+    }
+
+    /* Waves */
+    .intro-wave {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      height: 90px; pointer-events: none;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 90'%3E%3Cpath fill='rgba(18,160,140,0.35)' d='M0,45 C240,90 480,0 720,45 C960,90 1200,0 1440,45 L1440,90 L0,90 Z'/%3E%3C/svg%3E") center/cover no-repeat;
+      animation: waveDrift 5s ease-in-out infinite alternate;
+    }
+    @keyframes waveDrift {
+      from { transform: translateX(-15px); }
+      to   { transform: translateX(15px); }
+    }
+
+    /* Title */
+    .intro-title {
+      position: relative; z-index: 2;
+      font-size: clamp(38px, 7vw, 70px); font-weight: 900; letter-spacing: 4px;
+      background: linear-gradient(135deg, #ffe566 0%, #ffaa33 50%, #ff6b35 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      filter: drop-shadow(0 3px 14px rgba(255,160,50,0.55));
+      animation: fadeUp .6s ease both;
+    }
+    .intro-subtitle {
+      position: relative; z-index: 2;
+      font-size: clamp(12px, 1.8vw, 16px); font-weight: 400;
+      color: rgba(255,255,255,0.45); letter-spacing: 6px; text-transform: uppercase;
+      animation: fadeUp .6s ease .08s both;
+      margin-top: -14px;
+    }
+
+    /* Video */
+    .intro-video-wrap {
+      position: relative; z-index: 2;
+      width: min(88vw, 580px); aspect-ratio: 16/9;
+      border-radius: 20px; overflow: hidden;
+      box-shadow: 0 0 0 2px rgba(255,200,60,0.4), 0 20px 70px rgba(0,0,0,0.7);
+      animation: fadeUp .6s ease .15s both;
+    }
+    .intro-video-wrap iframe { width: 100%; height: 100%; border: none; display: block; }
+
+    /* Instructions */
+    .intro-instructions {
+      position: relative; z-index: 2;
+      display: flex; gap: 0; flex-direction: row; align-items: center;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 60px; padding: 14px 32px;
+      backdrop-filter: blur(12px);
+      animation: fadeUp .6s ease .25s both;
+      flex-wrap: wrap; justify-content: center;
+    }
+    .intro-instructions span {
+      color: rgba(255,255,255,0.88);
+      font-size: clamp(13px, 1.8vw, 17px); font-weight: 600;
+      white-space: nowrap;
+    }
+    .intro-sep {
+      color: rgba(255,200,60,0.6); margin: 0 12px; font-size: 18px; font-weight: 300;
+    }
+
+    /* Button */
+    .intro-btn {
+      position: relative; z-index: 2;
+      background: linear-gradient(135deg, #ffe566, #ff8c00);
+      color: #1a0800; border: none; border-radius: 60px;
+      padding: 18px 72px; font-size: 26px; font-weight: 900;
+      font-family: 'Heebo', sans-serif; cursor: pointer;
+      box-shadow: 0 8px 36px rgba(255,150,0,.6), 0 0 0 3px rgba(255,220,80,0.25);
+      transition: transform .2s, box-shadow .2s;
+      animation: fadeUp .6s ease .35s both; letter-spacing: 1px;
+    }
+    .intro-btn:hover { transform: translateY(-4px) scale(1.06); box-shadow: 0 14px 48px rgba(255,150,0,.85); }
+
+    /* ── BOMB OVERLAY ── */
+    #bomb-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      display: none; align-items: center; justify-content: center;
+      background: rgba(20,0,0,0.65); backdrop-filter: blur(4px);
+    }
+    #bomb-overlay.show { display: flex; }
+
+    .bomb-card {
+      position: relative; z-index: 2;
+      background: linear-gradient(150deg, #1a0000 0%, #4a0000 50%, #7a0000 100%);
+      border: 2px solid rgba(255,80,80,0.7); border-radius: 30px;
+      padding: 44px 52px 40px; text-align: center;
+      max-width: 420px; width: 92vw;
+      box-shadow: 0 0 80px rgba(255,50,50,.4), 0 30px 80px rgba(0,0,0,.6);
+      animation: cardPop 0.55s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+    .bomb-emoji-big {
+      font-size: 80px; display: block; margin-bottom: 16px;
+      animation: bombBounce 0.55s cubic-bezier(0.34,1.56,0.64,1) 0.15s both;
+    }
+    @keyframes bombBounce {
+      from { transform: scale(0) rotate(-25deg); opacity: 0; }
+      to   { transform: scale(1) rotate(0deg);   opacity: 1; }
+    }
+    .bomb-title {
+      font-size: 26px; font-weight: 900; color: #FF6B6B;
+      margin-bottom: 14px; animation: fadeUp .4s ease .4s both;
+    }
+    .bomb-msg {
+      font-size: 18px; font-weight: 700; color: #fff; line-height: 1.5;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+      animation: fadeUp .4s ease .55s both;
+    }
+
+    /* bomb emoji inside gift box */
+    .bomb-emoji-display {
+      font-size: 90px; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      width: 136px; height: 136px;
+    }
+    .gift-wrapper.is-bomb .timer-fill { stroke: #FF4444 !important; }
+
     /* ── SAND GIFTS ── */
     .sand-gift {
       position: fixed;
@@ -267,6 +411,31 @@
 </head>
 <body>
 
+  <div id="intro-overlay">
+    <div class="intro-wave"></div>
+    <img class="intro-fisher" src="thefisher.png" alt="">
+
+    <div class="intro-title">יריד הקיץ</div>
+    <div class="intro-subtitle">Summer Fair</div>
+
+    <div class="intro-video-wrap">
+      <iframe src="https://www.youtube.com/embed/usPBdPkKDCo"
+              allow="autoplay; encrypted-media" allowfullscreen></iframe>
+    </div>
+
+    <div class="intro-instructions">
+      <span>בים צפות הרבה מתנות</span>
+      <span class="intro-sep">·</span>
+      <span>גררי את הסירה למתנה שאת רוצה</span>
+      <span class="intro-sep">·</span>
+      <span>לחצי עליה</span>
+      <span class="intro-sep">·</span>
+      <span>והופ — המתנה בדרך אלייך</span>
+    </div>
+
+    <button class="intro-btn" onclick="startGame()">שנתחיל</button>
+  </div>
+
   <img id="fisher" src="thefisher.png" draggable="false" alt="">
 
   <div id="gift-preview">
@@ -284,6 +453,17 @@
     <div class="s-item">💨 פספסת <span class="s-num" id="sc-missed">0</span></div>
     <div class="s-sep">|</div>
     <div class="s-item">🎁 נשאר <span class="s-num" id="sc-left">20</span></div>
+  </div>
+
+  <div id="bomb-overlay">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:16px;">
+      <div id="bomb-oish" style="font-size:52px;font-weight:900;color:#FF6B6B;text-shadow:0 0 24px rgba(255,50,50,0.8),0 2px 8px rgba(0,0,0,0.9);letter-spacing:2px;animation:bombBounce 0.55s cubic-bezier(0.34,1.56,0.64,1) both;">אויששש</div>
+      <div class="bomb-card">
+        <span class="bomb-emoji-big" id="bomb-emoji-big"></span>
+        <div class="bomb-title" id="bomb-title"></div>
+        <div class="bomb-msg"   id="bomb-msg"></div>
+      </div>
+    </div>
   </div>
 
   <div id="win-overlay">
@@ -336,7 +516,17 @@
     // ── GAME STATE ──
     const DURATION = 5500; // ms per gift
     const CIRC = 2 * Math.PI * 36;
+    const bombs = [
+      { type:'bomb', emoji:'🪼', name:'מדוזה',   title:'החופש מלא פיתויים',    msg:'תזהרו שלא יעקצו אתכם 🪼',             color:'#C06090' },
+      { type:'bomb', emoji:'🐠', name:'דג מנקה', title:'אמרת לאמא משעמם לי?', msg:'לכי לעזור לה לנקות 😄',               color:'#3090C0' },
+      { type:'bomb', emoji:'🦈', name:'כריש',    title:'מה עושים בחופש?',     msg:'אין בעיות — צאו למלון מחיר כריש! 🦈', color:'#C03030' },
+    ];
+
     const queue = [...stores].sort(() => Math.random() - 0.5);
+    [...bombs, ...bombs].sort(() => Math.random() - 0.5).forEach(b => {
+      const pos = 2 + Math.floor(Math.random() * (queue.length - 2));
+      queue.splice(pos, 0, { ...b });
+    });
     let scoreCaught = 0, scoreMissed = 0;
     let activeWrapper = null, activeStore = null;
     let giftX = 0, giftY = 0, giftVX = 0;
@@ -424,14 +614,18 @@
       wrap.style.left = (giftX - 90) + 'px';
       wrap.style.top  = (giftY - 90) + 'px';
 
+      const isBomb = activeStore.type === 'bomb';
+      if (isBomb) wrap.classList.add('is-bomb');
       wrap.innerHTML = `
         <svg class="timer-ring" viewBox="0 0 90 90">
           <circle class="timer-track" cx="45" cy="45" r="36"/>
           <circle class="timer-fill"  cx="45" cy="45" r="36" style="stroke:${activeStore.color}"/>
         </svg>
         <div class="gift-box">
-          <img class="gift-img" src="${giftImg(activeStore.id)}" alt="${activeStore.name}">
-          <span class="gift-label">${activeStore.name}</span>
+          ${isBomb
+            ? `<div class="bomb-emoji-display">${activeStore.emoji}</div>`
+            : `<img class="gift-img" src="${giftImg(activeStore.id)}" alt="${activeStore.name}">
+               <span class="gift-label">${activeStore.name}</span>`}
         </div>
       `;
 
@@ -439,15 +633,17 @@
       document.body.appendChild(wrap);
       activeWrapper = wrap;
 
-      // Show preview HUD
-      const preview = document.getElementById('gift-preview');
-      preview.style.setProperty('--store-color', activeStore.color);
-      document.getElementById('prev-emoji').src = giftImg(activeStore.id);
-      document.getElementById('prev-store').textContent = activeStore.name;
-      document.getElementById('prev-gift').textContent  = activeStore.gift;
-      preview.classList.remove('show');
-      void preview.offsetWidth; // restart animation
-      preview.classList.add('show');
+      // Show preview HUD only for real gifts — bombs stay a surprise
+      if (!isBomb) {
+        const preview = document.getElementById('gift-preview');
+        preview.style.setProperty('--store-color', activeStore.color);
+        document.getElementById('prev-emoji').src = giftImg(activeStore.id);
+        document.getElementById('prev-store').textContent = activeStore.name;
+        document.getElementById('prev-gift').textContent  = activeStore.gift;
+        preview.classList.remove('show');
+        void preview.offsetWidth;
+        preview.classList.add('show');
+      }
 
       startTs = null; lastTs = null;
       raf = requestAnimationFrame(tick);
@@ -511,9 +707,14 @@
       hidePreview();
       const store = activeStore;
       activeWrapper.remove(); activeWrapper = null;
-      scoreCaught++; updateScore();
-      placeSandGift(store);
-      showWin(store);
+      if (store.type === 'bomb') {
+        showMissFlash();
+        showBomb(store);
+      } else {
+        scoreCaught++; updateScore();
+        placeSandGift(store);
+        showWin(store);
+      }
     }
 
     function onMiss() {
@@ -522,8 +723,7 @@
       gamePaused = true;
       activeWrapper.classList.remove('urgent');
       activeWrapper.classList.add('sinking');
-      scoreMissed++; updateScore();
-      showMissFlash();
+      if (!activeStore.type) { scoreMissed++; updateScore(); showMissFlash(); }
       setTimeout(() => {
         if (activeWrapper) { activeWrapper.remove(); activeWrapper = null; }
         gamePaused = false;
@@ -534,7 +734,7 @@
     function updateScore() {
       document.getElementById('sc-caught').textContent = scoreCaught;
       document.getElementById('sc-missed').textContent = scoreMissed;
-      document.getElementById('sc-left').textContent   = queue.length;
+      document.getElementById('sc-left').textContent   = queue.filter(s => !s.type).length;
     }
 
     function showMissFlash() {
@@ -559,6 +759,21 @@
     function closeWin() {
       document.getElementById('win-overlay').classList.remove('show');
       stopConfetti();
+      gamePaused = false;
+      if (queue.length > 0) nextGift();
+    }
+
+    function showBomb(store) {
+      gamePaused = true;
+      document.getElementById('bomb-emoji-big').textContent = store.emoji;
+      document.getElementById('bomb-title').textContent     = store.title;
+      document.getElementById('bomb-msg').textContent       = store.msg;
+      document.getElementById('bomb-overlay').classList.add('show');
+      setTimeout(closeBomb, 3000);
+    }
+
+    function closeBomb() {
+      document.getElementById('bomb-overlay').classList.remove('show');
       gamePaused = false;
       if (queue.length > 0) nextGift();
     }
@@ -596,7 +811,11 @@
 
     // ── START ──
     updateScore();
-    setTimeout(nextGift, 900);
+
+    function startGame() {
+      document.getElementById('intro-overlay').classList.add('hide');
+      setTimeout(nextGift, 600);
+    }
   </script>
 </body>
 </html>
